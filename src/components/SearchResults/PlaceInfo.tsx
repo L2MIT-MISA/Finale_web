@@ -6,7 +6,7 @@ import CarteLieu, { type CarteId } from "./CarteLieu";
 import { DetailsInfos, DetailsTransport } from "./DetailsLieu";
 import GaleriePhotos from "./GaleriePhotos";
 import { ChevronDownIcon, ChevronUpIcon } from "./icons";
-import { fmt1, hueDe, typeDe } from "./placeFormat";
+import { fmt1, typeDe } from "./placeFormat";
 
 interface Props {
   lieu: Lieu;
@@ -29,7 +29,6 @@ export default function PlaceInfo({ lieu, sources, onItineraire, masque, onToggl
   const [ouvert, setOuvert] = useState<CarteId | null>(null);
   const commun = { ouvert, onOuvrir: setOuvert, onFermer: () => setOuvert(null) };
   const { securite, transport } = lieu;
-  const hue = hueDe(lieu.id);
   const { lat, lng } = lieu.position;
 
   const type = typeDe(lieu);
@@ -73,8 +72,8 @@ export default function PlaceInfo({ lieu, sources, onItineraire, masque, onToggl
               id="photos"
               titre="Photos"
               large
-              resume={<GaleriePhotos images={lieu.images} nom={lieu.nom} hue={hue} />}
-              details={<GaleriePhotos images={lieu.images} nom={lieu.nom} hue={hue} grande />}
+              resume={<GaleriePhotos images={lieu.images} nom={lieu.nom} />}
+              details={<GaleriePhotos images={lieu.images} nom={lieu.nom} grande />}
               {...commun}
             />
           )}
@@ -144,7 +143,6 @@ export default function PlaceInfo({ lieu, sources, onItineraire, masque, onToggl
                 <DetailsTransport transport={transport} onItineraire={onItineraire} />
               ) : undefined
             }
-            voirPlusInactif
             {...commun}
           />
 

@@ -219,6 +219,7 @@ function Hero({
   const current = platforms.find((p) => p.id === detected) ?? null;
   return (
     <section className="dl-hero">
+      <img className="dl-hero__background" src="/images/heroe.jpg" alt="" fetchPriority="high" />
       <div className="dl-container dl-hero__grid">
         <div className="dl-hero__copy">
           <p className="dl-eyebrow">Application gratuite</p>
@@ -263,25 +264,13 @@ function Hero({
                 Pharmacie à proximité
               </div>
               <svg className="dl-phone__map" viewBox="0 0 230 190" aria-hidden="true">
-                <defs>
-                  <radialGradient id="dl-glow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0" stopColor="#38bdf8" stopOpacity=".45" />
-                    <stop offset="1" stopColor="#38bdf8" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <circle cx="115" cy="95" r="85" fill="url(#dl-glow)" />
-                <line x1="90" y1="60" x2="140" y2="45" stroke="#38bdf8" strokeOpacity=".8" strokeWidth="1" />
-                <line x1="140" y1="45" x2="180" y2="88" stroke="#38bdf8" strokeOpacity=".8" strokeWidth="1" />
-                <line x1="180" y1="88" x2="158" y2="132" stroke="#38bdf8" strokeOpacity=".8" strokeWidth="1" />
-                <line x1="116" y1="108" x2="158" y2="132" stroke="#38bdf8" strokeOpacity=".8" strokeWidth="1" />
-                <line x1="90" y1="60" x2="116" y2="108" stroke="#38bdf8" strokeOpacity=".8" strokeWidth="1" />
-                <line x1="116" y1="108" x2="80" y2="140" stroke="#38bdf8" strokeOpacity=".8" strokeWidth="1" />
-                <circle cx="90" cy="60" r="5" fill="#ffd166" />
-                <circle cx="140" cy="45" r="3.5" fill="#7dd3fc" />
-                <circle cx="180" cy="88" r="3.5" fill="#7dd3fc" />
-                <circle cx="116" cy="108" r="5" fill="#ffd166" />
-                <circle cx="158" cy="132" r="3.5" fill="#7dd3fc" />
-                <circle cx="80" cy="140" r="3.5" fill="#7dd3fc" />
+                <rect width="230" height="190" rx="5" fill="#e8eee8" />
+                <path d="M0 30h70l15 44h65l25-45h55M18 190l30-57h91l33 57M60 0l16 57-32 80M171 0l-8 66 39 48-11 76" fill="none" stroke="#ffffff" strokeWidth="14" />
+                <path d="M0 112h96l25-39h109M111 0l10 73-25 39 25 78" fill="none" stroke="#cdd8cd" strokeWidth="2" />
+                <path d="M48 133h48l25-60h42" fill="none" stroke="var(--site-blue)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="48" cy="133" r="7" fill="var(--site-blue)" stroke="#fff" strokeWidth="3" />
+                <path d="M177 65c0 12-14 24-14 24s-14-12-14-24a14 14 0 0 1 28 0Z" fill="#142b4a" />
+                <path d="M157 65h12m-6-6v12" stroke="#fff" strokeWidth="2" />
               </svg>
               <div className="dl-phone__card">
                 <strong>Centre de santé</strong>
@@ -289,8 +278,6 @@ function Hero({
               </div>
             </div>
           </div>
-          <span className="dl-float dl-float--left">Accès hors ligne</span>
-          <span className="dl-float dl-float--right">Données locales</span>
         </div>
       </div>
     </section>
@@ -372,7 +359,7 @@ function QrInstall({ appName, qrValue }: { appName: string; qrValue: string }) {
             size={132}
             level="M"
             bgColor="#ffffff"
-            fgColor="#0b1048"
+            fgColor="#142b4a"
             title={`QR code de téléchargement ${appName}`}
           />
           <p className="dl-qr__caption">Scannez avec votre téléphone</p>
@@ -407,8 +394,10 @@ function Faq() {
   return (
     <section className="dl-faq" aria-labelledby="dl-faq-title">
       <div className="dl-container dl-faq__inner">
-        <p className="dl-eyebrow">Questions fréquentes</p>
-        <h2 id="dl-faq-title" className="dl-title">Ce que vous vous demandez</h2>
+        <div className="dl-faq__intro">
+          <p className="dl-eyebrow">Questions fréquentes</p>
+          <h2 id="dl-faq-title" className="dl-title">Ce que vous vous demandez</h2>
+        </div>
         <div className="dl-faq__list">
           {FAQS.map((f) => (
             <details key={f.q} className="dl-faq__item">
@@ -434,8 +423,10 @@ function FinalCta({
     <section className="dl-final" aria-label="Appel final au téléchargement">
       <div className="dl-container">
         <div className="dl-final__card">
-          <h2>Prêt à explorer Madagascar ?</h2>
-          <p>Gratuite, hors ligne, disponible 24h/24 — en moins d&apos;une minute sur votre téléphone.</p>
+          <div className="dl-final__copy">
+            <h2>Prêt à explorer Madagascar ?</h2>
+            <p>Gratuite, hors ligne, disponible 24h/24 — en moins d&apos;une minute sur votre téléphone.</p>
+          </div>
           {current ? (
             <a className="dl-hero__cta" href={current.file} download={current.fileName ?? true}>
               <DownloadIcon />
@@ -470,7 +461,7 @@ export interface DownloadPageProps {
 export default function DownloadPage({
   platforms = DEFAULT_PLATFORMS,
   appName = "Connectéo",
-  redirectPath = "/telecharger/auto",
+  redirectPath = "/#pages/Download",
   qrUrl,
   mode = "all",
   highlight = true,
@@ -505,42 +496,6 @@ export default function DownloadPage({
       {showQr && <QrInstall appName={appName} qrValue={qrValue} />}
       <Faq />
       <FinalCta detected={detected} platforms={platforms} />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ *
- * 7. PAGE OUVERTE PAR LE QR CODE
- * ------------------------------------------------------------------ */
-export function DownloadForDevice({
-  platforms = DEFAULT_PLATFORMS,
-  className = "",
-}: {
-  platforms?: Platform[];
-  className?: string;
-}) {
-  const [detected, setDetected] = useState<string | null | undefined>(undefined);
-
-  useEffect(() => setDetected(detectPlatform()), []);
-
-  if (detected === undefined) {
-    return (
-      <div className={`dl-root dl-wait ${className}`.trim()} role="status">
-        Détection de votre appareil…
-      </div>
-    );
-  }
-
-  const match = platforms.filter((p) => p.id === detected);
-  const list = match.length ? match : platforms;
-
-  return (
-    <div className={`dl-root ${className}`.trim()}>
-      <PlatformsSection
-        platforms={list}
-        current={null}
-        titleId="dl-device-title"
-      />
     </div>
   );
 }

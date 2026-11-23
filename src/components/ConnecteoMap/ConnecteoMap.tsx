@@ -8,17 +8,17 @@ import {
     useMap
 } from '@vis.gl/react-google-maps';
 import './style/Carte.css';
-import type { Lieu } from './types';
+import type { Bbox, Lieu } from './types';
+import { chercherLieux } from '../../services/geocoding';
 import SecuriteLieu from './SecuriteLieu';
 import { COULEUR_TECH, chargerPylonesReseau, decouperParReseau } from './reseau';
 import type { Pylone } from './reseau';
 import './style/variables.css';
-import './style/BarreRecherche.css';
 import './style/FicheLieu.css';
 import './style/Sidebar.css';
 import './style/ZoomControls.css';
-import './style/Itineraire.css';
 import './style/Responsive.css';
+import { useTheme } from '../../theme';
 
 const CENTRE = { lat: -18.8792, lng: 47.5079 };
 
@@ -30,7 +30,6 @@ interface Mode {
     id: ModeId;
     label: string;
     serveur: string;
-    couleur: string;
     icone: ReactElement;
 }
 
@@ -47,14 +46,6 @@ interface ResultatItineraire {
 
 type ResultatsParMode = Partial<Record<ModeId, ResultatItineraire>>;
 
-interface NominatimItem {
-    lat: string;
-    lon: string;
-    display_name: string;
-    name?: string;
-    boundingbox?: string[];
-}
-
 interface OsrmResponse {
     routes?: Array<{
         distance: number;
@@ -69,6 +60,7 @@ interface LieuExterne {
     sousTitre?: string;
     approximatif?: boolean;
     position: Coord;
+    bbox?: Bbox | null;
 }
 
 interface CarteInfo {
@@ -93,7 +85,6 @@ const MODES: Mode[] = [
         id: 'car',
         label: 'Voiture',
         serveur: 'https://routing.openstreetmap.de/routed-car',
-        couleur: '#2f5fff',
         icone: (
             <svg viewBox="0 0 24 24">
                 <path d="M3 17v-4l2-6h14l2 6v4z" />
@@ -107,7 +98,6 @@ const MODES: Mode[] = [
         id: 'bike',
         label: 'Vélo',
         serveur: 'https://routing.openstreetmap.de/routed-bike',
-        couleur: '#16a34a',
         icone: (
             <svg viewBox="0 0 24 24">
                 <circle cx="6" cy="16" r="3.5" />
@@ -120,7 +110,6 @@ const MODES: Mode[] = [
         id: 'foot',
         label: 'À pied',
         serveur: 'https://routing.openstreetmap.de/routed-foot',
-        couleur: '#e5484d',
         icone: (
             <svg viewBox="0 0 24 24">
                 <circle cx="13" cy="4.5" r="1.8" />
@@ -132,32 +121,8 @@ const MODES: Mode[] = [
 
 /* ───────── Recherche de lieux (Nominatim) ───────── */
 
-async function chercherLieux(texte: string, limite = 5): Promise<Lieu[]> {
-    const url =
-        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=0&limit=${limite}` +
-        '&accept-language=fr&viewbox=47.35,-18.75,47.65,-19.05' +
-        `&q=${encodeURIComponent(texte)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('Service de recherche indisponible, réessayez.');
-    const data = (await res.json()) as NominatimItem[];
-    return data.map((d) => {
-        const morceaux = d.display_name.split(',').map((s) => s.trim());
-        const [sud, nord, ouest, est] = (d.boundingbox || []).map(parseFloat);
-        return {
-            lat: parseFloat(d.lat),
-            lng: parseFloat(d.lon),
-            nom: d.display_name,
-            libelle: d.name || morceaux[0],
-            adresse: morceaux.slice(1).join(', '),
-            bbox: [sud, nord, ouest, est].every((v) => Number.isFinite(v))
-                ? { sud, nord, ouest, est }
-                : null
-        };
-    });
-}
-
 async function geocoder(adresse: string): Promise<Lieu> {
-    const r = await chercherLieux(adresse, 1);
+    const r = await chercherLieux(adresse, { limite: 1 });
     if (r.length === 0) throw new Error(`Adresse non trouvée : « ${adresse} »`);
     return r[0];
 }
@@ -320,10 +285,13 @@ function AllerA({ lieu }: { lieu: Lieu }) {
 
     useEffect(() => {
         if (!map || !lieu) return undefined;
-        const large = window.innerWidth > 800;
-        const padding = large
-            ? { top: 100, bottom: 220, left: 440, right: 90 }
-            : { top: 90, bottom: Math.round(window.innerHeight * 0.55), left: 30, right: 70 };
+        const { clientWidth, clientHeight } = map.getDiv();
+        const padding = {
+            top: Math.min(48, clientHeight * 0.15),
+            bottom: Math.min(80, clientHeight * 0.2),
+            left: Math.min(48, clientWidth * 0.1),
+            right: Math.min(80, clientWidth * 0.15)
+        };
         const bounds = lieu.bbox
             ? new google.maps.LatLngBounds(
                 { lat: lieu.bbox.sud, lng: lieu.bbox.ouest },
@@ -398,7 +366,6 @@ interface FicheLieuProps {
     onFermer: () => void;
     /** État replié de la fiche (contrôlé par le parent) */
     repliee?: boolean;
-    onToggleReplie?: () => void;
 }
 
 function FicheLieu({
@@ -714,6 +681,7 @@ function Carte({
     masquerFicheSelection = false,
     onSelect
 }: CarteProps) {
+    const { theme } = useTheme();
     // 'recherche' = une seule barre en haut ; 'itineraire' = panneau latéral
     const [vue, setVue] = useState<'recherche' | 'itineraire'>('recherche');
     const [lieuRecherche, setLieuRecherche] = useState<Lieu | null>(null);
@@ -726,6 +694,7 @@ function Carte({
     const selLng = selected?.position.lng;
     const selNom = selected?.nom;
     const selSousTitre = selected?.sousTitre;
+    const selBbox = selected?.bbox;
     const lieuSelectionne = useMemo<Lieu | null>(() => {
         if (
             selLat === undefined ||
@@ -740,16 +709,9 @@ function Carte({
             nom: selNom,
             libelle: selNom,
             adresse: selSousTitre ?? '',
-            bbox: null
+            bbox: selBbox ?? null
         };
-    }, [selLat, selLng, selNom, selSousTitre, selectionFermee]);
-
-    // Un nouveau clic dans la liste remplace la recherche en cours
-    useEffect(() => {
-        setLieuRecherche(null);
-        setSelectionFermee(false);
-        setFicheRepliee(false);
-    }, [selId]);
+    }, [selLat, selLng, selNom, selSousTitre, selBbox, selectionFermee]);
 
     const lieu = lieuRecherche ?? lieuSelectionne;
     const setLieu = setLieuRecherche;
@@ -765,6 +727,18 @@ function Carte({
     const [chargement, setChargement] = useState(false);
     const [erreur, setErreur] = useState<string | null>(null);
     const [typeCarte, setTypeCarte] = useState<'hybrid' | 'roadmap'>('hybrid');
+
+    // Une nouvelle sélection, directe ou issue du chat, remplace l'itinéraire affiché.
+    useEffect(() => {
+        setVue('recherche');
+        setLieuRecherche(null);
+        setSelectionFermee(false);
+        setFicheRepliee(false);
+        setResultats(null);
+        setModeActif(null);
+        setPoints(null);
+        setErreur(null);
+    }, [selId]);
 
     const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string;
 
@@ -849,6 +823,7 @@ function Carte({
                     defaultCenter={CENTRE}
                     mapId="DEMO_MAP_ID"
                     mapTypeId={typeCarte}
+                    colorScheme={theme === 'dark' ? 'DARK' : 'LIGHT'}
                     gestureHandling="greedy"
                     disableDefaultUI={true}
                     style={{ width: '100%', height: '100%' }}
@@ -865,25 +840,7 @@ function Carte({
                                     onClick={() => onSelect?.(l)}
                                     anchorPoint={AdvancedMarkerAnchorPoint.CENTER}
                                 >
-                                    <div
-                                        style={{
-                                            width: 36,
-                                            height: 36,
-                                            borderRadius: '50%',
-                                            background: '#fff',
-                                            color: '#15171a',
-                                            border: `2px ${l.approximatif ? 'dashed' : 'solid'
-                                                } #2f5bff`,
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            fontWeight: 700,
-                                            fontSize: 14,
-                                            cursor: 'pointer',
-                                            opacity: lieuSelectionne ? 0.7 : 1,
-                                            boxShadow: '0 4px 10px rgba(21, 23, 26, .25)'
-                                        }}
-                                    >
+                                    <div className={`sr-pin${lieuSelectionne ? ' dim' : ''}${l.approximatif ? ' approx' : ''}`}>
                                         {i + 1}
                                     </div>
                                 </AdvancedMarker>
@@ -902,27 +859,11 @@ function Carte({
                                 anchorPoint={AdvancedMarkerAnchorPoint.CENTER}
                             >
                                 {numeroSelection > 0 ? (
-                                    <div
-                                        style={{
-                                            width: 48,
-                                            height: 48,
-                                            borderRadius: '50%',
-                                            background: '#2f5bff',
-                                            color: '#fff',
-                                            border: '3px solid #fff',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            fontWeight: 700,
-                                            fontSize: 17,
-                                            boxShadow:
-                                                '0 0 0 3px #2f5bff, 0 8px 18px rgba(21, 23, 26, .35)'
-                                        }}
-                                    >
+                                    <div className="sr-pin sel">
                                         {numeroSelection}
                                     </div>
                                 ) : (
-                                    <div className="marker-pin marker-end">📍</div>
+                                    <div className="marker-pin marker-end"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg></div>
                                 )}
                             </AdvancedMarker>
                             <AllerA lieu={lieu} />
@@ -950,7 +891,7 @@ function Carte({
                                 title="Destination"
                                 anchorPoint={AdvancedMarkerAnchorPoint.CENTER}
                             >
-                                <div className="marker-pin marker-end">📍</div>
+                                <div className="marker-pin marker-end"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg></div>
                             </AdvancedMarker>
                         </>
                     )}
@@ -980,7 +921,6 @@ function Carte({
                     onItineraire={() => setVue('itineraire')}
                     onFermer={handleFermerLieu}
                     repliee={ficheRepliee}
-                    onToggleReplie={() => setFicheRepliee((v) => !v)}
                 />
             )}
 

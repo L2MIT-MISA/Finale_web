@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import ConnecteoMap from "../../components/ConnecteoMap/ConnecteoMap";
+import DirectPlaceSearch from "../../components/DirectPlaceSearch/DirectPlaceSearch";
+import type { Lieu as LieuGeocode } from "../../components/ConnecteoMap/types";
 import ChatPanel, { type Message } from "../../components/SearchResults/ChatPanel";
 import PlaceInfo from "../../components/SearchResults/PlaceInfo";
 import PlacesList from "../../components/SearchResults/PlacesList";
@@ -33,9 +35,8 @@ export default function SearchPage() {
   const [vue, setVue] = useState<"chat" | "liste">("chat");
   const [busy, setBusy] = useState(Boolean(initiale));
   const [infoMasquee, setInfoMasquee] = useState(false);
-  // Faux tant que l'utilisateur n'a pas ouvert la carte : le chat occupe alors tout l'écran (arrivée depuis l'accueil).
-  // Une fois la carte ouverte, elle reste en place et la discussion revient dans le panneau latéral.
-  const [carteOuverte, setCarteOuverte] = useState(false);
+  const [assistantReduit, setAssistantReduit] = useState(false);
+  const [lieuDirect, setLieuDirect] = useState<LieuGeocode | null>(null);
 
   const idRef = useRef(1);
   const ctrlRef = useRef<AbortController | null>(null);
@@ -65,7 +66,6 @@ export default function SearchPage() {
           setSelectedId(null);
         }
         const versListe = Boolean(rep.ouvrir_carte) && nouveaux.length > 0;
-        if (versListe) setCarteOuverte(true);
         setVue(versListe ? "liste" : "chat");
         const textes = messagesDe(rep);
         const web = sourcesWebDe(rep);
@@ -90,6 +90,7 @@ export default function SearchPage() {
   }, [initiale, lancer]);
 
   function envoyer(texte: string) {
+    setLieuDirect(null);
     ajouter("user", texte);
     try {
       sessionStorage.setItem(REQUETE_KEY, texte);
@@ -102,53 +103,86 @@ export default function SearchPage() {
   const selected = lieux.find((l) => l.id === selectedId) ?? null;
   const triees = lieux.length > 1;
 
-  return (
-    <main className={`search-map-page${carteOuverte ? "" : " chat-plein"}`}>
-      <aside className="search-map-side">
-        {vue === "chat" ? (
-          <ChatPanel
-            messages={messages}
-            busy={busy}
-            total={lieux.length}
-            triees={triees}
-            showFound={true}
-            onSend={envoyer}
-            onShowList={() => { setSelectedId(null); setCarteOuverte(true); setVue("liste"); }}
-          />
-        ) : (
-          <PlacesList
-            lieux={lieux}
-            selectedId={selectedId}
-            onSelect={(l) => setSelectedId(l.id)}
-            onBack={() => { setSelectedId(null); setVue("chat"); }}
-          />
-        )}
-      </aside>
+  function choisirLieu(id: string) {
+    setLieuDirect(null);
+    setSelectedId(id);
+    setInfoMasquee(false);
+    if (window.matchMedia("(max-width: 760px)").matches) setAssistantReduit(true);
+  }
 
-      {/* La carte n'apparaît qu'une fois ouverte (« Voir les lieux trouvés ») ; ensuite elle reste affichée à côté du panneau. */}
-      {carteOuverte && (
+  return (
+    <main className="search-map-page">
+      <div className={`search-map-tools${assistantReduit ? " search-map-tools--collapsed" : ""}`}>
+        <DirectPlaceSearch
+          onSelect={(lieu) => {
+            setLieuDirect(lieu);
+            setSelectedId(null);
+            if (window.matchMedia("(max-width: 760px)").matches) setAssistantReduit(true);
+          }}
+          onClear={() => setLieuDirect(null)}
+        />
+        <aside id="map-assistant" className="search-map-side" hidden={assistantReduit} aria-label="Discussion et résultats de recherche">
+          <button type="button" className="search-assistant-minimize" onClick={() => setAssistantReduit(true)}
+            aria-label="Réduire l’assistant" title="Réduire l’assistant">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14" /></svg>
+          </button>
+          {vue === "chat" ? (
+            <ChatPanel
+              messages={messages}
+              busy={busy}
+              total={lieux.length}
+              triees={triees}
+              showFound={true}
+              onSend={envoyer}
+              onShowList={() => { setSelectedId(null); setVue("liste"); }}
+            />
+          ) : (
+            <PlacesList
+              lieux={lieux}
+              selectedId={selectedId}
+              onSelect={(l) => choisirLieu(l.id)}
+              onBack={() => { setSelectedId(null); setVue("chat"); }}
+            />
+          )}
+        </aside>
+      </div>
+      {assistantReduit && <button type="button" className="search-assistant-launcher" onClick={() => setAssistantReduit(false)}
+        aria-expanded={false} aria-controls="map-assistant">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5a9.5 9.5 0 0 1 19 0Z" /><path d="M7 11h10M7 15h6" /></svg>
+        Assistant Connectéo
+      </button>}
+
+      {/* La carte et la discussion sont disponibles dès l'ouverture de la page. */}
         <section className="search-map-column" aria-label="Carte et informations">
           <div className="sr-map-wrap">
             <ConnecteoMap
               lieux={lieux}
               carte={carte}
-              selected={selected}
+              selected={lieuDirect ? {
+                id: `direct:${lieuDirect.lat},${lieuDirect.lng},${lieuDirect.nom}`,
+                nom: lieuDirect.libelle,
+                sousTitre: lieuDirect.adresse,
+                position: { lat: lieuDirect.lat, lng: lieuDirect.lng },
+                bbox: lieuDirect.bbox,
+              } : selected}
               demandeItineraire={demandeItineraire}
-              onSelect={(l) => setSelectedId(String(l.id))}
+              masquerFicheSelection
+              onSelect={(l) => choisirLieu(String(l.id))}
             />
           </div>
           {selected && (
+            <div className="search-map-details">
             <PlaceInfo
               key={selected.id}
               lieu={selected}
               sources={sources}
-              onItineraire={() => setDemandeItineraire((n) => n + 1)}
+              onItineraire={() => { setDemandeItineraire((n) => n + 1); setAssistantReduit(true); setInfoMasquee(true); }}
               masque={infoMasquee}
               onToggleMasque={() => setInfoMasquee((v) => !v)}
             />
+            </div>
           )}
         </section>
-      )}
     </main>
   );
 }

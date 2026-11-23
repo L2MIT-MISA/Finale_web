@@ -4,91 +4,58 @@ export interface GallerySlide {
   alt: string;
   title: string;
   place: string;
+  query: string;
 }
 
 export const GALLERY_SLIDES: GallerySlide[] = [
   {
     id: 0,
-    src: "/images/accueil/slide-1.jpg",
-    alt: "Allée des baobabs au lever du jour",
-    title: "Allée des baobabs",
-    place: "Région de Menabe",
+    src: "/images/slide-1.jpg",
+    alt: "Photo d'une pharmacie",
+    title: "Pharmacie",
+    place: "Repérez les pharmacies et services de santé à proximité.",
+    query: "Trouver une pharmacie à Antananarivo",
   },
   {
     id: 1,
-    src: "/images/accueil/slide-2.jpg",
-    alt: "La Fenêtre d'Isalo au coucher du soleil",
-    title: "La Fenêtre d'Isalo",
-    place: "Parc national de l'Isalo",
+    src: "/images/slide-2.jpg",
+    alt: "Endroit isolé pour l'accès hors réseau",
+    title: "Hors réseau",
+    place: "Accédez aux informations utiles même sans connexion.",
+    query: "Couverture réseau à Madagascar",
   },
   {
     id: 2,
-    src: "/images/accueil/slide-3.jpg",
-    alt: "Les Tsingy du Bemaraha",
-    title: "Les Tsingy",
-    place: "Bemaraha",
+    src: "/images/slide-3.jpg",
+    alt: "Pour urgence",
+    title: "Urgence",
+    place: "Trouvez rapidement les services d'urgence autour de vous.",
+    query: "Trouver un service d’urgence à Antananarivo",
   },
   {
     id: 3,
-    src: "/images/accueil/slide-4.jpg",
-    alt: "Forêt de pierre entre deux falaises de calcaire",
-    title: "Forêt de pierre",
-    place: "Entre deux falaises de calcaire",
+    src: "/images/slide-4.jpg",
+    alt: "Pour voyage et découverte de lieu",
+    title: "Voyage",
+    place: "Explorez les destinations et préparez votre itinéraire.",
+    query: "Découvrir les destinations de Madagascar",
   },
   {
     id: 4,
-    src: "/images/accueil/slide-5.jpg",
-    alt: "Parc national de Masoala",
-    title: "Masoala",
-    place: "Parc national, nord-est",
+    src: "/images/slide-5.jpg",
+    alt: "Station de police pour la sécurité",
+    title: "Sécurité",
+    place: "Localisez les services de sécurité et d'assistance.",
+    query: "Trouver un commissariat à Antananarivo",
   },
   {
     id: 5,
-    src: "/images/accueil/slide-6.jpg",
-    alt: "Rivières et rochers moussus des forêts tropicales",
-    title: "Forêts tropicales",
-    place: "Rivières et rochers moussus",
+    src: "/images/slide-6.jpg",
+    alt: "Dernière carte, hôtel",
+    title: "Hôtel",
+    place: "Découvrez les hébergements près de votre destination.",
+    query: "Trouver un hôtel à Antananarivo",
   },
 ];
 
-export const HERO_BACKGROUND = "/images/accueil/hero.jpg";
-
-export interface HeroSlide {
-  id: number;
-  src: string;
-  alt: string;
-  title: string;
-  lead: string;
-}
-
-/** Diaporama de la couverture : photo + titre + texte défilent ensemble. */
-export const HERO_SLIDES: HeroSlide[] = [
-  {
-    id: 0,
-    src: "/images/accueil/hero.jpg",
-    alt: "Piste au milieu des baobabs au lever du jour",
-    title: "Posez votre question",
-    lead: "Trouvez rapidement le bon contact, le bon lieu ou la bonne démarche sur la carte de Madagascar.",
-  },
-  {
-    id: 1,
-    src: "/images/accueil/slide-1.jpg",
-    alt: "Allée des baobabs",
-    title: "Voyagez en toute sécurité et toujours connecté",
-    lead: "Allée des Baobabs, Tsingy, Isalo… explorez les merveilles de Madagascar.",
-  },
-  {
-    id: 2,
-    src: "/images/accueil/slide-3.jpg",
-    alt: "Les Tsingy du Bemaraha",
-    title: "Restez connecté partout",
-    lead: "Cartes et infos utiles 24h/24, même quand le réseau faiblit.",
-  },
-  {
-    id: 3,
-    src: "/images/accueil/slide-5.jpg",
-    alt: "Parc national de Masoala",
-    title: "Préparez votre itinéraire",
-    lead: "Itinéraires, distances et points d'intérêt pour voyager serein.",
-  },
-];
+export const HERO_BACKGROUND = "/images/heroe.jpg";

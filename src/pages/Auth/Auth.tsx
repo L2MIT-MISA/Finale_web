@@ -155,9 +155,12 @@ function Auth() {
     ===================================================== */
 
     const images = [
-        "/images/auth/login_1.jpeg",
-        "/images/auth/login_2.jpeg",
-        "/images/auth/login_3.png"
+        "/images/login_1.jpeg",
+        "/images/login_2.png",
+        "/images/login_3.png",
+        "/images/login_4.png",
+        "/images/login_5.png",
+        "/images/login_6.png"
     ];
 
 
@@ -270,6 +273,7 @@ function Auth() {
                     <div className="auth-image-container">
 
                         <img
+                            key={images[imageIndex]}
                             src={images[imageIndex]}
                             className="auth-background"
                             alt="Connectéo"
@@ -287,10 +291,6 @@ function Auth() {
                         <h1>
                             {currentLang.slogan}
                         </h1>
-
-                        <div className="auth-footer-text">
-
-                        </div>
 
                     </div>
 
@@ -395,7 +395,7 @@ function Auth() {
                             >
 
                                 <img
-                                    src="/images/auth/google.png"
+                                    src="/images/google.png"
                                     alt="Google"
                                     className="sso-icon"
                                 />
@@ -418,7 +418,7 @@ function Auth() {
                             >
 
                                 <img
-                                    src="/images/auth/facebook.png"
+                                    src="/images/facebook.png"
                                     alt="Facebook"
                                     className="sso-icon"
                                 />

@@ -22,6 +22,7 @@ export interface GalleryCaption {
 export interface Dict {
   nav: {
     home: string;
+    map: string;
     discover: string;
     download: string;
     about: string;
@@ -32,7 +33,30 @@ export interface Dict {
     chooseLanguage: string;
     languageMenu: string;
     openMenu: string;
+    closeMenu: string;
     mobileMenu: string;
+  };
+  home: {
+    eyebrow: string;
+    title: string;
+    titleAccent: string;
+    lead: string;
+    popular: string;
+    examples: Array<{ label: string; query: string }>;
+    shortcuts: string[];
+    servicesEyebrow: string;
+    servicesIntro: string;
+    allServices: string;
+    featureEyebrow: string;
+    featureTitle: string;
+    featureText: string;
+    featureAction: string;
+    featureFacts: string[];
+    stepsTitle: string;
+    footerDescription: string;
+    navigation: string;
+    legal: string;
+    territory: string;
   };
   hero: {
     slides: SlideText[];
@@ -95,6 +119,7 @@ export interface Dict {
  */
 export interface PartialDict {
   nav?: Partial<Dict["nav"]>;
+  home?: Partial<Dict["home"]>;
   hero?: {
     slides?: SlideText[];
     searchPlaceholder?: string;

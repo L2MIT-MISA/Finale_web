@@ -1,5 +1,5 @@
 import { VERSION_CONFIDENTIALITE } from "../../services/auth";
-import "./Confidentialite.css";
+import "../Legal/Legal.css";
 
 function dateLisible(iso: string) {
   const [annee, mois, jour] = iso.split("-");

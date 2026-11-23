@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import SiteHeader from "./components/SiteHeader/SiteHeader";
 import Home from "./pages/Home/Home";
+import Footer from "./pages/Home/Footer";
 import SearchPage from "./pages/Search/SearchPage";
 import DownloadPage from "./pages/Download/DownloadPage";
 import About from "./pages/About/About";
@@ -61,26 +62,19 @@ function App() {
     }
   }
 
-  // Header unique (variante claire) : intégré au hero sur l'accueil
-  // (porté par l'image), global au-dessus du contenu sur les autres pages.
-  const isHomePage =
-    page === "" ||
-    page === "home" ||
-    page === "pages/Home" ||
-    page === "accueil" ||
-    page === "galerie" ||
-    page === "telecharger";
-
   useEffect(() => {
     if (page === "galerie" || page === "telecharger") {
       document.getElementById(page)?.scrollIntoView();
+    } else {
+      window.scrollTo({ top: 0 });
     }
   }, [page]);
 
   return (
     <>
-      {!isHomePage && <SiteHeader variant="page" page={page} />}
+      <SiteHeader variant="page" page={page} />
       {renderPage()}
+      {["download", "pages/Download", "about", "pages/About", "confidentialite", "pages/Confidentialite", "pages/ConditionsUtilisation", "pages/SuppressionDonnees"].includes(page) && <Footer />}
     </>
   );
 }

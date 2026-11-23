@@ -278,18 +278,9 @@ async function chargerPylones() {
 }
 
 let pylonesCache = [];
-const INTERVALLE_LECTURE_S = 2;
 
 // httpServer commun a Express (routes REST) et au WebSocket (flux temps reel)
 const httpServer = createServer(app);
-// const wss = new WebSocketServer({ server: httpServer });
-
-// (diffusion LoRa — laissee telle quelle, non utilisee dans ce focus)
-// eslint-disable-next-line no-unused-vars
-function diffuserEtat(etat) {
-    const message = JSON.stringify({ type: 'lora_update', dispositifs: etat });
-    // wss.clients.forEach(...)
-}
 
 // DEMARRAGE
 const PORT = process.env.PORT || 3001;

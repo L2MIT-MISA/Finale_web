@@ -3,7 +3,7 @@
 .place-card {
     position: absolute;
     bottom: 28px;
-    left: 28px;
+    left: 84px;
     /* On l'ancre à gauche */
     transform: none;
     /* Plus de centrage horizontal */
@@ -14,11 +14,11 @@
     flex-direction: column;
     gap: 14px;
     padding: 18px 20px;
-    background: rgba(255, 255, 255, .98);
+    background: var(--site-card);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid var(--line);
-    border-radius: 20px;
+    border-radius: 10px;
     box-shadow: var(--shadow-lg);
     animation: glisse .25s var(--ease);
     overflow: hidden;

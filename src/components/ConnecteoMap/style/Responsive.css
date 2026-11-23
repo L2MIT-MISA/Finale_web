@@ -10,9 +10,6 @@
         max-height: 62vh;
     }
 
-    .sidebar-toggle {
-        display: block;
-    }
 
     .sidebar.replie .route-form,
     .sidebar.replie .route-error,
@@ -26,33 +23,14 @@
         padding-bottom: 18px;
     }
 
-    /* Contrôles en bas à droite */
-    .zoom-controls,
-    .zoom-controls-bottom-right {
-        right: 12px;
-        bottom: 20px;
-    }
-
     /* Bouton sécurité flottant : icône seule, à gauche des zooms */
-    .securite-toggle-btn {
-        right: 76px;
-        bottom: 20px;
-        padding: 10px 12px;
-        font-size: .78rem;
-    }
 
-    .securite-toggle-label {
-        display: none;
-    }
 
-    .search-wrap {
-        top: 12px;
-    }
 
     .place-card {
         left: 12px;
         right: 68px;
-        bottom: 20px;
+        bottom: 30px;
         width: auto;
         transform: none;
         animation: none;
@@ -60,10 +38,6 @@
 }
 
 @media (max-width: 500px) {
-    .search-submit {
-        min-width: 0;
-        padding: 12px 14px;
-    }
 
     .sidebar {
         left: 8px;

@@ -1,5 +1,6 @@
 import type { Image, ImageReponseIA, Lieu, LieuIA, ReponseIA, SourceIA } from "../pages/Search/searchTypes";
 import { connectiviteDe, securiteDe, transportDe } from "./detailsLieu";
+import { isOfficialImage } from "../assets";
 
 const AI_URL = import.meta.env.VITE_AI_API_URL || "http://127.0.0.1:8000";
 const SESSION_KEY = "connecteo-session-ia";
@@ -103,8 +104,6 @@ export async function demanderIA(texte: string, signal?: AbortSignal): Promise<R
   return resultat;
 }
 
-const urlOk = (s: string) => /^(https?:\/\/|data:image\/|\/)/i.test(s);
-
 // Le référentiel renvoie des noms en MAJUSCULES : on les remet en casse titre.
 function aTitre(s?: string | null) {
   if (!s) return "";
@@ -129,8 +128,8 @@ function normaliser(l: LieuIA, index: number, approximatif: boolean): Lieu | nul
   // images_details porte les crédits (auteur, licence) : prioritaire sur la simple liste d'URL
   const images: Image[] = (l.images_details?.length ? l.images_details : l.images ?? [])
     .map((i) => (typeof i === "string" ? { url: i, legende: null } : { url: i.url, legende: i.legende ?? null }))
-    .filter((i) => typeof i.url === "string" && urlOk(i.url));
-  if (l.image_source && urlOk(l.image_source) && !images.some((i) => i.url === l.image_source)) {
+    .filter((i) => typeof i.url === "string" && isOfficialImage(i.url));
+  if (l.image_source && isOfficialImage(l.image_source) && !images.some((i) => i.url === l.image_source)) {
     images.push({ url: l.image_source, legende: null });
   }
 
@@ -186,10 +185,10 @@ export function sourcesWebDe(rep: ReponseIA): SourceIA[] {
   return (rep.sources ?? []).filter((s) => s.origine === "web" && typeof s.url === "string" && /^https?:\/\//i.test(s.url));
 }
 
-// Photos d'une réponse générale, comme une recherche Google : URL et page d'origine en http(s) seulement
+// Le texte et les sources web restent disponibles ; seules les photos officielles sont affichées.
 export function imagesDe(rep: ReponseIA): ImageReponseIA[] {
   return (rep.images ?? [])
-    .filter((i) => typeof i.url === "string" && /^https?:\/\//i.test(i.url))
+    .filter((i) => typeof i.url === "string" && isOfficialImage(i.url))
     .map((i) => ({ url: i.url, legende: i.legende ?? null, page: i.page && /^https?:\/\//i.test(i.page) ? i.page : null }));
 }
 

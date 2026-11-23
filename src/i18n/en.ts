@@ -8,6 +8,8 @@ import type { PartialDict } from "./types";
 export const en: PartialDict = {
   nav: {
     home: "Home",
+    map: "Explore the map",
+    closeMenu: "Close menu",
     discover: "Discover",
     download: "Download",
     about: "About",
@@ -19,6 +21,50 @@ export const en: PartialDict = {
     languageMenu: "Available languages",
     openMenu: "Open menu",
     mobileMenu: "Mobile menu",
+  },
+  home: {
+    "eyebrow": "YOUR GUIDE TO MADAGASCAR",
+    "title": "The right place.",
+    "titleAccent": "At the right time.",
+    "lead": "A service to find, a journey to plan, a place to discover. Find the information that helps you move forward, anywhere in Madagascar.",
+    "popular": "Discover:",
+    "examples": [
+      {
+        "label": "Pharmacies",
+        "query": "Trouver une pharmacie à Antananarivo"
+      },
+      {
+        "label": "Accommodation",
+        "query": "Trouver un hôtel à Antananarivo"
+      },
+      {
+        "label": "Routes",
+        "query": "Préparer un itinéraire à Madagascar"
+      }
+    ],
+    "shortcuts": [
+      "Health & pharmacies",
+      "Travel & routes",
+      "Network & connectivity",
+      "Safety & assistance"
+    ],
+    "servicesEyebrow": "THE ESSENTIALS, WITHIN REACH",
+    "servicesIntro": "For everyday life and your next journey, find the places and services you need.",
+    "allServices": "Explore all services",
+    "featureEyebrow": "A COUNTRY TO EXPLORE",
+    "featureTitle": "Closer to places.\nCloser to you.",
+    "featureText": "From your neighbourhood to your next destination, Connectéo brings local information together on one map. Explore Madagascar and plan the next part of your journey.",
+    "featureAction": "Discover Connectéo",
+    "featureFacts": [
+      "Nearby services",
+      "Routes on the map",
+      "Connectivity information"
+    ],
+    "stepsTitle": "Your next step starts here.",
+    "footerDescription": "Places, services and useful information in Madagascar, all in one place.",
+    "navigation": "Explore",
+    "legal": "Legal information",
+    "territory": "Madagascar"
   },
   hero: {
     slides: [
@@ -39,7 +85,7 @@ export const en: PartialDict = {
         lead: "Routes, distances and points of interest for stress-free travel.",
       },
     ],
-    searchPlaceholder: "Where, what are you looking for?",
+    searchPlaceholder: "A place, a service, a question…",
     searchLabel: "Your question",
     searchSubmit: "Search",
     coverLabel: "Cover photos",
@@ -72,17 +118,35 @@ export const en: PartialDict = {
     ],
   },
   gallery: {
-    title: "Discover Madagascar",
+    title: "What are you looking for today?",
     prev: "Previous image",
     next: "Next image",
     carouselLabel: "Photo carousel",
     slides: [
-      { title: "Avenue of the Baobabs", place: "Menabe Region" },
-      { title: "Isalo Window", place: "Isalo National Park" },
-      { title: "The Tsingy", place: "Bemaraha" },
-      { title: "Stone forest", place: "Between two limestone cliffs" },
-      { title: "Masoala", place: "National park, northeast" },
-      { title: "Tropical forests", place: "Rivers and mossy rocks" },
+      {
+        "title": "Health & pharmacies",
+        "place": "Find a pharmacy or health service near you."
+      },
+      {
+        "title": "Network & connectivity",
+        "place": "Check network coverage at your destination."
+      },
+      {
+        "title": "Emergency services",
+        "place": "Locate emergency services and health centres."
+      },
+      {
+        "title": "Travel & discovery",
+        "place": "Explore destinations and plan your journey."
+      },
+      {
+        "title": "Safety & assistance",
+        "place": "Find local safety and assistance services."
+      },
+      {
+        "title": "Hotels & accommodation",
+        "place": "Find a place to stay for your next trip."
+      }
     ],
   },
   downloadSection: {

@@ -40,6 +40,7 @@ export function getDict(lang: Lang): Dict {
   const p = PARTIALS[lang];
   return {
     nav: { ...fr.nav, ...p.nav },
+    home: { ...fr.home, ...p.home },
     hero: {
       searchPlaceholder: p.hero?.searchPlaceholder ?? fr.hero.searchPlaceholder,
       searchLabel: p.hero?.searchLabel ?? fr.hero.searchLabel,

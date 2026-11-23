@@ -4,6 +4,7 @@ import { useLang } from "../../i18n/LanguageContext";
 import { memoriserLaPageActuelle, signOut } from "../../services/auth";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../../services/supabase";
+import { useTheme } from "../../theme";
 import "./SiteHeader.css";
 
 export type SiteHeaderVariant = "hero" | "page";
@@ -23,10 +24,11 @@ function isHomePage(page: string) {
   );
 }
 
-type ActiveKey = "accueil" | "telecharger" | "about" | null;
+type ActiveKey = "accueil" | "map" | "telecharger" | "about" | null;
 
 function getActive(page: string): ActiveKey {
   if (isHomePage(page)) return "accueil";
+  if (page === "pages/Search") return "map";
   if (page === "download" || page === "pages/Download") return "telecharger";
   if (page === "about" || page === "pages/About") return "about";
   return null;
@@ -36,9 +38,14 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
   const home = isHomePage(page);
   const active = getActive(page);
   const { lang, setLang, t } = useLang();
+  const { theme, toggleTheme } = useTheme();
+  const themeLabel = {
+    FR: theme === "dark" ? "Activer le mode clair" : "Activer le mode sombre",
+    EN: theme === "dark" ? "Switch to light mode" : "Switch to dark mode",
+    MG: theme === "dark" ? "Hampiasa fomba mazava" : "Hampiasa fomba maizina",
+  }[lang];
   const [langOpen, setLangOpen] = useState(false);
   const [authed, setAuthed] = useState(false);
-  const [photo, setPhoto] = useState<string | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -49,11 +56,7 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
     let mounted = true;
     // Revérifiée aussi à chaque changement de page : l'icône ne dépend pas d'un seul événement de connexion
     function appliquer(session: Session | null) {
-      const meta = session?.user.user_metadata ?? {};
       setAuthed(Boolean(session));
-      // Photo du compte Google (picture / avatar_url) ou Facebook : http(s) uniquement
-      const url = meta.avatar_url ?? meta.picture;
-      setPhoto(typeof url === "string" && /^https:\/\//i.test(url) ? url : null);
     }
     function verifierLaSession() {
       supabase.auth.getSession().then(({ data }) => {
@@ -74,7 +77,7 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
   }, []);
 
   useEffect(() => {
-    if (!langOpen && !accountOpen) return;
+    if (!langOpen && !accountOpen && !mobileOpen) return;
     function closeOnOutside(event: MouseEvent) {
       if (!langRef.current?.contains(event.target as Node)) setLangOpen(false);
       if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
@@ -83,6 +86,7 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
       if (event.key === "Escape") {
         setLangOpen(false);
         setAccountOpen(false);
+        setMobileOpen(false);
       }
     }
     document.addEventListener("mousedown", closeOnOutside);
@@ -91,7 +95,7 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
       document.removeEventListener("mousedown", closeOnOutside);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [langOpen, accountOpen]);
+  }, [langOpen, accountOpen, mobileOpen]);
 
   function goAccueil() {
     setMobileOpen(false);
@@ -99,18 +103,9 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
     else window.location.hash = "#pages/Home";
   }
 
-  function goDecouvrir() {
+  function goMap() {
     setMobileOpen(false);
-    if (home) {
-      scrollToId("galerie");
-      return;
-    }
-    try {
-      sessionStorage.setItem("connecteo-scroll", "galerie");
-    } catch {
-      /* stockage indisponible */
-    }
-    window.location.hash = "#pages/Home";
+    window.location.hash = "#pages/Search";
   }
 
   function goTelecharger() {
@@ -146,17 +141,18 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
   return (
     <>
       <header className={variant === "page" ? "site-header site-header--page" : "site-header"}>
+        <div className="site-header__inner">
         <a
           className="site-header__brand"
           href="#pages/Home"
           aria-label="Connectéo — accueil"
           onClick={(e) => { e.preventDefault(); goAccueil(); }}
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" />
-            <path d="M8 12h8M12 8v8" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="6" fill="currentColor" />
+            <path d="M10 16h12M16 10v12" stroke="#fff" strokeWidth="2" fill="none" />
           </svg>
-          Connectéo
+          <span>Connectéo<span className="site-header__brand-dot">.</span></span>
         </a>
         <nav className="site-header__nav" aria-label="Navigation principale">
           <a
@@ -168,11 +164,12 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
             {t.nav.home}
           </a>
           <a
-            className="site-header__link"
-            href="#galerie"
-            onClick={(e) => { e.preventDefault(); goDecouvrir(); }}
+            className={linkClass("map")}
+            aria-current={active === "map" ? "page" : undefined}
+            href="#pages/Search"
+            onClick={(e) => { e.preventDefault(); goMap(); }}
           >
-            {t.nav.discover}
+            {t.nav.map}
           </a>
           <a
             className={linkClass("telecharger")}
@@ -190,6 +187,14 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
           >
             {t.nav.about}
           </a>
+        </nav>
+        <div className="site-header__actions">
+          <button type="button" className="site-header__theme" onClick={toggleTheme}
+            aria-label={themeLabel} title={themeLabel} aria-pressed={theme === "dark"}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {theme === "dark" ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></> : <path d="M20.5 13.3A8.5 8.5 0 0 1 10.7 3.5a8.5 8.5 0 1 0 9.8 9.8Z" />}
+            </svg>
+          </button>
           <div className="site-header__lang" ref={langRef}>
             <button
               type="button"
@@ -236,15 +241,10 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
                 aria-label={t.nav.account}
                 onClick={() => setAccountOpen((open) => !open)}
               >
-                {photo ? (
-                  // no-referrer : les photos Google (lh3.googleusercontent.com) refusent parfois l'affichage sinon
-                  <img className="site-header__avatar-photo" src={photo} alt="" referrerPolicy="no-referrer" onError={() => setPhoto(null)} />
-                ) : (
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="8" r="3.5" />
                     <path d="M5.5 20c.5-4 2.7-6 6.5-6s6 2 6.5 6" />
                   </svg>
-                )}
               </button>
               {accountOpen && (
                 <div className="site-header__menu site-header__menu--right" role="menu">
@@ -264,25 +264,27 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
               {t.nav.connect}
             </button>
           )}
-        </nav>
+        </div>
         <button
           type="button"
           className="site-header__burger"
-          aria-label={t.nav.openMenu}
+          aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
+          aria-controls="site-mobile-menu"
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((open) => !open)}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
+            {mobileOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></>}
           </svg>
         </button>
+        </div>
       </header>
       {mobileOpen && (
-        <div className={`site-header__panel${variant === "page" ? " site-header__panel--page" : ""}`} role="menu" aria-label={t.nav.mobileMenu}>
+        <>
+        <button type="button" className="site-header__backdrop" tabIndex={-1} aria-label={t.nav.closeMenu} onClick={() => setMobileOpen(false)} />
+        <div id="site-mobile-menu" className={`site-header__panel${variant === "page" ? " site-header__panel--page" : ""}`} role="menu" aria-label={t.nav.mobileMenu}>
           <button type="button" role="menuitem" className={active === "accueil" ? "active" : ""} onClick={goAccueil}>{t.nav.home}</button>
-          <button type="button" role="menuitem" onClick={goDecouvrir}>{t.nav.discover}</button>
+          <button type="button" role="menuitem" className={active === "map" ? "active" : ""} onClick={goMap}>{t.nav.map}</button>
           <button type="button" role="menuitem" className={active === "telecharger" ? "active" : ""} onClick={goTelecharger}>{t.nav.download}</button>
           <button type="button" role="menuitem" className={active === "about" ? "active" : ""} onClick={goAbout}>{t.nav.about}</button>
           {authed ? (
@@ -293,6 +295,7 @@ export default function SiteHeader({ variant, page }: { variant: SiteHeaderVaria
             <button type="button" role="menuitem" className="site-header__panel-cta" onClick={goAuth}>{t.nav.connect}</button>
           )}
         </div>
+        </>
       )}
     </>
   );

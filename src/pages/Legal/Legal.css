@@ -1,0 +1,9 @@
+.page-legale { min-height: calc(100svh - var(--site-header-height)); padding: var(--site-section-space) var(--site-gutter); background: var(--site-bg); }
+.page-legale__contenu { width: 100%; color: var(--site-ink); }
+.page-legale h1 { margin: 0 0 16px; font-size: var(--site-h1); overflow-wrap: anywhere; }
+.page-legale__date { color: var(--site-muted); font-size: 13px; margin-bottom: 36px; }
+.page-legale section { margin-bottom: 32px; padding-top: 24px; border-top: 1px solid var(--site-line); }
+.page-legale h2 { margin: 0 0 12px; font-size: var(--site-h2); }
+.page-legale p, .page-legale li { color: var(--site-muted); font-size: var(--site-body); line-height: 1.8; max-width: 85ch; }
+.page-legale ul { padding-left: 24px; }
+.page-legale a { color: var(--site-link); }

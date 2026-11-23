@@ -12,15 +12,13 @@ interface Props {
   resume: ReactNode;
   /** Absent : carte d'information seule, sans « Voir plus ». */
   details?: ReactNode;
-  /** Sans `details` : affiche quand même un « Voir plus » qui ne fait rien (pour l'instant). */
-  voirPlusInactif?: boolean;
   onOuvrir: (id: CarteId) => void;
   onFermer: () => void;
 }
 
 // Une carte de la bande sous la carte : résumé + « Voir plus », ou détail seul + « Voir moins ».
 // Quand une carte est développée, les autres se masquent pour lui laisser la place.
-export default function CarteLieu({ id, titre, badge, ouvert, large = false, resume, details, voirPlusInactif = false, onOuvrir, onFermer }: Props) {
+export default function CarteLieu({ id, titre, badge, ouvert, large = false, resume, details, onOuvrir, onFermer }: Props) {
   const estOuverte = ouvert === id && details !== undefined;
   if (ouvert && ouvert !== id) return null;
 
@@ -33,7 +31,6 @@ export default function CarteLieu({ id, titre, badge, ouvert, large = false, res
       </div>
       {estOuverte ? details : resume}
       {!estOuverte && details !== undefined && <button type="button" className="sr-more" onClick={() => onOuvrir(id)}>Voir plus ↓</button>}
-      {!estOuverte && details === undefined && voirPlusInactif && <button type="button" className="sr-more">Voir plus ↓</button>}
     </article>
   );
 }

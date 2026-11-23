@@ -1,18 +1,11 @@
 import { useEffect, useState } from "react";
 import "./About.css";
-import heroImage from "../assets/hero.jpg";
-import missionImage from "../assets/mission.jpg";
 import { supabase } from "../../services/supabase";
 
 interface ValueCard {
   icon: string;
   title: string;
   description: string;
-}
-
-interface FooterColumn {
-  title: string;
-  links: string[];
 }
 
 const valueCards: ValueCard[] = [
@@ -33,21 +26,6 @@ const valueCards: ValueCard[] = [
     title: "Ancré localement",
     description:
       "Conçu avec et pour les communautés malgaches, au plus près des réalités du terrain.",
-  },
-];
-
-const footerColumns: FooterColumn[] = [
-  {
-    title: "Navigation",
-    links: ["Accueil", "Télécharger", "À propos", "Se connecter"],
-  },
-  {
-    title: "Ressources",
-    links: ["Recherche", "Aide", "Contact"],
-  },
-  {
-    title: "Contact",
-    links: ["Email", "Téléphone", "Adresse", "Facebook"],
   },
 ];
 
@@ -74,12 +52,11 @@ function About() {
   }, []);
 
   return (
-    <div className="about-page">
-      {/* ---------- Barre de navigation ---------- */}
+    <main className="about-page">
 
       {/* ---------- Hero ---------- */}
       <section className="about-hero">
-        <img className="about-hero__background" src={heroImage} alt="" />
+        <img className="about-hero__background" src="/images/heroe.jpg" alt="" />
         <div className="about-hero__overlay" />
 
         <div className="about-hero__content">
@@ -109,8 +86,9 @@ function About() {
       <section className="about-mission">
         <div className="about-mission__media">
           <img
-            src={missionImage}
-            alt="Une conseillère accompagne une famille"
+            src="/images/hero.jpg"
+            alt="Route à Madagascar"
+            loading="lazy"
           />
         </div>
 
@@ -242,6 +220,7 @@ function About() {
           <button
             type="button"
             className="about-button about-button--light"
+            onClick={() => { window.location.hash = "#pages/Download"; }}
           >
             Télécharger
           </button>
@@ -249,55 +228,14 @@ function About() {
           <button
             type="button"
             className="about-button about-button--dark"
+            onClick={() => { window.location.hash = "#pages/Search"; }}
           >
-            Nous contacter
+            Explorer la carte
           </button>
         </div>
       </section>
 
-      {/* ---------- Pied de page ---------- */}
-      <footer className="about-footer">
-        <div className="about-footer__top">
-          <div className="about-footer__brand">
-            <div className="about-brand">
-              <span className="about-logo">C</span>
-              <span className="about-brand__name">Connectéo</span>
-            </div>
-
-            <p className="about-footer__tagline">
-              Connectéo rapproche chaque citoyen de l'information utile,
-              simplement et près de chez lui.
-            </p>
-          </div>
-
-          {footerColumns.map((column) => (
-            <div
-              key={column.title}
-              className="about-footer__column"
-            >
-              <h4 className="about-footer__column-title">
-                {column.title}
-              </h4>
-
-              {column.links.map((link) => (
-                <a
-                  key={link}
-                  href="#"
-                  className="about-footer__link"
-                >
-                  {link}
-                </a>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        <div className="about-footer__bottom">
-          <span>© 2026 Connectéo. Tous droits réservés.</span>
-          <span>Fait avec soin à Madagascar</span>
-        </div>
-      </footer>
-    </div>
+    </main>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ImageReponseIA, SourceIA } from "../../pages/Search/searchTypes";
-import { SendIcon, SparkIcon } from "./icons";
+import { SparkIcon } from "./icons";
 import { plur } from "./placeFormat";
 
 export interface Message {
@@ -125,8 +125,12 @@ export default function ChatPanel({ messages, busy, total, triees, showFound, pl
         )}
       </div>
 
-      <form className="sr-chat-form" onSubmit={envoyer}>
+      <form className="sr-chat-form" role="search" onSubmit={envoyer}>
         <label htmlFor="chat-q" className="sr-sr">Posez votre question</label>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
         <input
           id="chat-q"
           type="text"
@@ -135,7 +139,11 @@ export default function ChatPanel({ messages, busy, total, triees, showFound, pl
           placeholder={placeholder}
           autoComplete="off"
         />
-        <button type="submit" className={`sr-send${pret ? " on" : ""}`} disabled={!pret} aria-label="Envoyer"><SendIcon /></button>
+        <button type="submit" className={`sr-send${pret ? " on" : ""}`} disabled={!pret} aria-label="Envoyer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
       </form>
     </div>
   );

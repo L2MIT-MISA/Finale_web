@@ -5,13 +5,12 @@ import { ImageIcon } from "./icons";
 interface Props {
   images: Image[];
   nom: string;
-  hue: number;
   /** Mode détail : grande photo, flèches et miniatures. */
   grande?: boolean;
 }
 
 // Rendu avec key={lieu.id} côté parent : l'état repart à zéro à chaque lieu.
-export default function GaleriePhotos({ images, nom, hue, grande = false }: Props) {
+export default function GaleriePhotos({ images, nom, grande = false }: Props) {
   const [slide, setSlide] = useState(0);
   const [casses, setCasses] = useState<string[]>([]);
   const touche = useRef(0);
@@ -31,12 +30,11 @@ export default function GaleriePhotos({ images, nom, hue, grande = false }: Prop
   const aller = (i: number) => { touche.current = Date.now(); setSlide(i); };
   const bump = (d: number) => aller((idx + d + n) % n);
   const marquerCassee = (url: string) => setCasses((c) => [...c, url]);
-  const fond = (k: number) => `linear-gradient(135deg, hsl(${hue + k * 16},42%,38%), hsl(${hue + 34 + k * 16},48%,26%))`;
 
   return (
     <div className="sr-galerie">
       <div className="sr-photos">
-        <div className={`sr-photo-box${grande ? " open" : ""}`} style={{ background: fond(idx) }}>
+        <div className={`sr-photo-box${grande ? " open" : ""}`}>
           {image && !casses.includes(image.url) ? (
             <img src={image.url} alt={image.legende ?? nom} onError={() => marquerCassee(image.url)} />
           ) : (
@@ -66,7 +64,6 @@ export default function GaleriePhotos({ images, nom, hue, grande = false }: Prop
                 type="button"
                 className={k === idx ? "on" : ""}
                 aria-label={`Voir la photo ${k + 1}${im.legende ? ` : ${im.legende}` : ""}`}
-                style={{ background: fond(k) }}
                 onClick={() => aller(k)}
               >
                 {casses.includes(im.url) ? k + 1 : <img src={im.url} alt="" onError={() => marquerCassee(im.url)} />}
@@ -78,7 +75,7 @@ export default function GaleriePhotos({ images, nom, hue, grande = false }: Prop
 
       <div className="sr-caption">
         <span>{image?.legende ?? ""}</span>
-        <span>{n > 1 ? `${idx + 1} / ${n}` : "1 photo"}</span>
+        <span>{n > 1 ? `${idx + 1} / ${n}` : n === 1 ? "1 photo" : ""}</span>
       </div>
     </div>
   );

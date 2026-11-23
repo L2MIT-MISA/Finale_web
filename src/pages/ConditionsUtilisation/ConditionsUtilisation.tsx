@@ -1,4 +1,4 @@
-import "./ConditionsUtilisation.css";
+import "../Legal/Legal.css";
 
 export default function ConditionsUtilisation() {
   return (

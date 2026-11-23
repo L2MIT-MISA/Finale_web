@@ -1,4 +1,4 @@
-import "./SuppressionDonnees.css";
+import "../Legal/Legal.css";
 
 export default function SuppressionDonnees() {
   return (

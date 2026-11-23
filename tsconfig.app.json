@@ -22,10 +22,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"],
-  "exclude": [
-    "src/components/SearchResults/SearchResults.tsx",
-    "src/components/SearchResults/PlaceDetail.tsx",
-    "src/services/searchQuery.ts"
-  ]
+  "include": ["src"]
 }

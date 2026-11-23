@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
-import type { Connectivite, Lieu, Securite, SourceIA, Transport } from "../../pages/Search/searchTypes";
-import { distance, fmt1, libellePrecision, plur, typeDe, urlHttp } from "./placeFormat";
+import type { Lieu, SourceIA, Transport } from "../../pages/Search/searchTypes";
+import { fmt1, libellePrecision, plur, typeDe, urlHttp } from "./placeFormat";
 
 // Contenu développé de chaque carte (« Voir plus »).
-
-const TECHS = ["2G", "3G", "4G", "5G"] as const;
 
 function lignesInfos(lieu: Lieu, sources: SourceIA[]): { k: string; v: ReactNode }[] {
   const lignes: { k: string; v: ReactNode }[] = [];
@@ -48,17 +46,6 @@ export function DetailsInfos({ lieu, sources }: { lieu: Lieu; sources: SourceIA[
   );
 }
 
-export function DetailsSecurite({ securite }: { securite: Securite }) {
-  if (securite.details.length === 0) return <p className="sr-brief">{securite.resume}</p>;
-  return (
-    <div className="sr-rows">
-      {securite.details.map((d, i) => (
-        <div className="sr-row" key={i}><span>{d.label}</span><strong>{d.valeur}</strong></div>
-      ))}
-    </div>
-  );
-}
-
 export function DetailsTransport({ transport, onItineraire }: { transport: Transport; onItineraire: () => void }) {
   return (
     <>
@@ -77,23 +64,5 @@ export function DetailsTransport({ transport, onItineraire }: { transport: Trans
       )}
       <button type="button" className="sr-primary sr-itin" onClick={onItineraire}>Voir l'itinéraire</button>
     </>
-  );
-}
-
-export function DetailsConnectivite({ connectivite }: { connectivite: Connectivite }) {
-  return (
-    <div className="sr-rows">
-      {connectivite.operateurs.map((o) => (
-        <div className="sr-op" key={o.nom}>
-          <strong>{o.nom}</strong>
-          <div className="sr-techs">
-            {TECHS.map((t) => <span key={t} className={o.techs[t] ? "on" : "off"}>{t}</span>)}
-          </div>
-          <span className="sr-op-tw">
-            {o.tour ? `Pylône ${o.tour.nom} à ${distance(o.tour.distance)}` : `Aucun pylône ${o.nom} à proximité`}
-          </span>
-        </div>
-      ))}
-    </div>
   );
 }

@@ -1,53 +1,33 @@
+import "./Footer.css";
 import { useLang } from "../../i18n/LanguageContext";
 import { memoriserLaPageActuelle } from "../../services/auth";
 
-function go(hash: string) {
-  window.location.hash = hash;
-}
-
 export default function Footer() {
   const { t } = useLang();
-  const f = t.footer;
   return (
-    <footer className="footer">
-      <div className="footer__inner">
-        <a
-          className="brand"
-          href="#accueil"
-          aria-label={f.backToTop}
-          onClick={(e) => {
-            e.preventDefault();
-            document.getElementById("accueil")?.scrollIntoView({ behavior: "smooth" });
-          }}
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" />
-            <path d="M8 12h8M12 8v8" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
-          </svg>
-          Connectéo
-        </a>
-        <nav className="footer__nav" aria-label={f.secondaryNav}>
-          <button type="button" onClick={() => go("#pages/Download")}>
-            {f.download}
-          </button>
-          <button type="button" onClick={() => go("#pages/About")}>
-            {f.about}
-          </button>
-          <button type="button" onClick={() => { memoriserLaPageActuelle(); go("#pages/Auth"); }}>
-            {f.connect}
-          </button>
-          <button type="button" onClick={() => go("#pages/Confidentialite")}>
-            {f.privacy}
-          </button>
-          <button type="button" onClick={() => go("#pages/ConditionsUtilisation")}>
-            {f.terms}
-          </button>
-          <button type="button" onClick={() => go("#pages/SuppressionDonnees")}>
-            {f.deletion}
-          </button>
-        </nav>
+    <footer className="home-footer">
+      <div className="home-container">
+        <div className="home-footer__grid">
+          <div className="home-footer__brand">
+            <a href="#pages/Home" className="home-brand" aria-label={t.footer.backToTop} onClick={event => { event.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor" /><path d="M10 16h12M16 10v12" stroke="#fff" strokeWidth="2" /></svg>Connectéo<span>.</span></a>
+            <p>{t.home.footerDescription}</p>
+          </div>
+          <nav aria-label={t.footer.secondaryNav}>
+            <h3>{t.home.navigation}</h3>
+            <a href="#pages/Search">{t.nav.map}</a>
+            <a href="#pages/Download">{t.footer.download}</a>
+            <a href="#pages/About">{t.footer.about}</a>
+            <a href="#pages/Auth" onClick={memoriserLaPageActuelle}>{t.footer.connect}</a>
+          </nav>
+          <nav aria-label={t.home.legal}>
+            <h3>{t.home.legal}</h3>
+            <a href="#pages/Confidentialite">{t.footer.privacy}</a>
+            <a href="#pages/ConditionsUtilisation">{t.footer.terms}</a>
+            <a href="#pages/SuppressionDonnees">{t.footer.deletion}</a>
+          </nav>
+        </div>
+        <div className="home-footer__bottom"><span>© {new Date().getFullYear()} Connectéo</span><span>{t.footer.note}</span><span>{t.home.territory}</span></div>
       </div>
-      <p className="footer__note">{f.note}</p>
     </footer>
   );
 }

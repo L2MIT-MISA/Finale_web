@@ -1,6 +1,6 @@
 import type { Lieu } from "../../pages/Search/searchTypes";
 import { ImageIcon, BackIcon, PinIcon } from "./icons";
-import { hueDe, plur } from "./placeFormat";
+import { plur } from "./placeFormat";
 
 interface Props {
   lieux: Lieu[];
@@ -19,7 +19,6 @@ export default function PlacesList({ lieux, selectedId, onSelect, onBack }: Prop
 
       <div className="sr-list">
         {lieux.map((l) => {
-          const hue = hueDe(l.id);
           const photo = l.images[0];
           return (
             <button
@@ -31,7 +30,6 @@ export default function PlacesList({ lieux, selectedId, onSelect, onBack }: Prop
             >
               <span
                 className={`sr-thumb${photo ? "" : " empty"}`}
-                style={photo ? { background: `linear-gradient(135deg, hsl(${hue},42%,38%), hsl(${hue + 34},48%,26%))` } : undefined}
               >
                 {photo ? <img src={photo.url} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : null}
                 <ImageIcon />

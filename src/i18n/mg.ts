@@ -9,6 +9,8 @@ import type { PartialDict } from "./types";
 export const mg: PartialDict = {
   nav: {
     home: "Fandraisana",
+    map: "Hijery ny sari-tany",
+    closeMenu: "Akatony ny menu",
     discover: "Fantaro",
     download: "Misintona",
     about: "Mombamomba",
@@ -20,6 +22,50 @@ export const mg: PartialDict = {
     languageMenu: "Fiteny azo isafidianana",
     openMenu: "Sokafy ny menu",
     mobileMenu: "Menu",
+  },
+  home: {
+    "eyebrow": "NY MPITARI-DALANA ANAO ETO MADAGASIKARA",
+    "title": "Ny toerana mety.",
+    "titleAccent": "Amin’ny fotoana mety.",
+    "lead": "Tolotra tadiavina, dia omanina, toerana ho fantatra. Tadiavo ny fampahalalana ilaina hanampy anao handroso, manerana an’i Madagasikara.",
+    "popular": "Fantaro:",
+    "examples": [
+      {
+        "label": "Farmasia",
+        "query": "Trouver une pharmacie à Antananarivo"
+      },
+      {
+        "label": "Toerana ipetrahana",
+        "query": "Trouver un hôtel à Antananarivo"
+      },
+      {
+        "label": "Lalana",
+        "query": "Préparer un itinéraire à Madagascar"
+      }
+    ],
+    "shortcuts": [
+      "Fahasalamana & farmasia",
+      "Dia & lalana",
+      "Tambajotra & fifandraisana",
+      "Filaminana & fanampiana"
+    ],
+    "servicesEyebrow": "NY ILAINA, EO AM-PELATANANAO",
+    "servicesIntro": "Ho an’ny fiainana andavanandro sy ny dianao, tadiavo ny toerana sy ny tolotra ilainao.",
+    "allServices": "Hijery ny tolotra rehetra",
+    "featureEyebrow": "FIRENENA HO FANTATRA",
+    "featureTitle": "Akaiky kokoa ny toerana.\nAkaiky kokoa anao.",
+    "featureText": "Avy eo amin’ny manodidina anao ka hatramin’ny toerana halehanao, atambatr’i Connectéo amin’ny sari-tany iray ny fampahalalana eo an-toerana. Fantaro i Madagasikara ary omano ny dianao.",
+    "featureAction": "Fantaro i Connectéo",
+    "featureFacts": [
+      "Tolotra akaiky",
+      "Lalana eo amin’ny sari-tany",
+      "Fampahalalana momba ny tambajotra"
+    ],
+    "stepsTitle": "Manomboka eto ny dingana manaraka.",
+    "footerDescription": "Ny toerana, ny tolotra ary ny fampahalalana ilaina eto Madagasikara, atambatra amin’ny toerana iray.",
+    "navigation": "Fantaro",
+    "legal": "Fampahalalana ara-dalàna",
+    "territory": "Madagasikara"
   },
   hero: {
     slides: [
@@ -40,7 +86,7 @@ export const mg: PartialDict = {
         lead: "Lalana, halavirana ary toerana mahaliana mba handehanana am-pitoniana.",
       },
     ],
-    searchPlaceholder: "Aiza, inona no tadiavinao ?",
+    searchPlaceholder: "Toerana, tolotra, fanontaniana…",
     searchLabel: "Ny fanontanianao",
     searchSubmit: "Tadiavo",
     coverLabel: "Sary fototra",
@@ -73,17 +119,35 @@ export const mg: PartialDict = {
     ],
   },
   gallery: {
-    title: "Fantaro i Madagasikara",
+    title: "Inona no tadiavinao androany?",
     prev: "Sary teo aloha",
     next: "Sary manaraka",
     carouselLabel: "Andian-tsarin'ny toerana",
     slides: [
-      { title: "Allée des baobabs", place: "Faritra Menabe" },
-      { title: "La Fenêtre d'Isalo", place: "Valan-javaboarin'i Isalo" },
-      { title: "Les Tsingy", place: "Bemaraha" },
-      { title: "Forêt de pierre", place: "Hantsana vatosokay" },
-      { title: "Masoala", place: "Valan-javaboary, avaratra-atsinanana" },
-      { title: "Forêts tropicales", place: "Renirano sy vatolampy maitso" },
+      {
+        "title": "Fahasalamana & farmasia",
+        "place": "Mitadiava farmasia na tolotra ara-pahasalamana akaiky anao."
+      },
+      {
+        "title": "Tambajotra & fifandraisana",
+        "place": "Fantaro ny tambajotra any amin’ny toerana halehanao."
+      },
+      {
+        "title": "Tolotra vonjy taitra",
+        "place": "Mitadiava tolotra vonjy taitra sy tobim-pahasalamana."
+      },
+      {
+        "title": "Dia & fizahantany",
+        "place": "Fantaro ny toerana ary omano ny dianao."
+      },
+      {
+        "title": "Filaminana & fanampiana",
+        "place": "Mitadiava tolotra momba ny filaminana sy fanampiana."
+      },
+      {
+        "title": "Hotely & toerana ipetrahana",
+        "place": "Mitadiava toerana ipetrahana amin’ny dianao."
+      }
     ],
   },
   downloadSection: {
@@ -102,6 +166,9 @@ export const mg: PartialDict = {
     phoneLabel: "Topimaso ny fampiharana Connectéo",
   },
   footer: {
+    privacy: "Fiainana manokana",
+    terms: "Fepetra fampiasana",
+    deletion: "Famafana ny angona",
     backToTop: "Connectéo — hiverina eny ambony",
     download: "Misintona",
     about: "Mombamomba",
